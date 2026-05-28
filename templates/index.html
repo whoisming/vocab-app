@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}VocabLift — 首页{% endblock %}
+{% block content %}
+
+<div class="card-grid card-grid-4 mb-24">
+    {% for t in tiers %}
+    {% set tier_name = t['tier'] %}
+    {% set tier_label = {'T1':'基石','T2':'高频','T3':'中频','T4':'中低','T5':'低频'}[tier_name] %}
+    {% set tier_colors = {'T1':'color-t1','T2':'color-t2','T3':'color-t3','T4':'color-t4','T5':'color-t5'} %}
+    <a href="/browse?tier={{ tier_name }}" class="card card-clickable {{ tier_colors[tier_name] }}" style="text-decoration:none;color:inherit">
+        <div class="card-title">{{ tier_name }} {{ tier_label }}</div>
+        <div class="card-number">{{ t['COUNT(*)'] }}</div>
+        <div class="card-label">个单词</div>
+    </a>
+    {% endfor %}
+
+    <div class="card card-clickable color-t3" onclick="window.location='/quiz'">
+        <div class="card-title">测验待测</div>
+        <div class="card-number">{{ quiz_pool }}</div>
+        <div class="card-label">个词待测验</div>
+    </div>
+
+    <div class="card card-clickable color-t1" onclick="window.location='/quiz/verified'" style="cursor:pointer">
+        <div class="card-title">已通过验证</div>
+        <div class="card-number">{{ verified }}</div>
+        <div class="card-label">个词</div>
+    </div>
+</div>
+
+<div class="card-grid card-grid-2 mb-24">
+    <div class="card" style="cursor:pointer" onclick="window.location='/learn'">
+        <div class="flex-between">
+            <div>
+                <div class="card-title">今日学习</div>
+                <div class="card-number">{{ today_learned }}</div>
+                <div class="card-label">今日已学 / 目标 {{ daily_new }}</div>
+            </div>
+            <div style="font-size:2.5rem">📝</div>
+        </div>
+        <div class="progress-bar">
+            <div class="progress-fill" style="width:{{ (today_learned / daily_new * 100)|round if daily_new > 0 else 0 }}%"></div>
+        </div>
+    </div>
+
+    <div class="card" style="cursor:pointer" onclick="window.location='/review'">
+        <div class="flex-between">
+            <div>
+                <div class="card-title">复习</div>
+                <div class="card-number" style="color:{{ 'var(--danger)' if pending_review > 20 else 'var(--success)' }}">
+                    {{ pending_review }}
+                </div>
+                <div class="card-label">待复习</div>
+            </div>
+            <div style="font-size:2.5rem">🔄</div>
+        </div>
+    </div>
+</div>
+
+<div class="card-grid card-grid-3 mb-24">
+    <div class="card" style="cursor:pointer" onclick="window.location='/reading'">
+        <div class="text-center">
+            <div style="font-size:2rem;margin-bottom:6px">📖</div>
+            <div class="card-title">阅读理解</div>
+            <div class="card-label">已掌握词汇生成短文</div>
+        </div>
+    </div>
+
+    <div class="card" style="cursor:pointer" onclick="window.location='/stats'">
+        <div class="text-center">
+            <div style="font-size:2rem;margin-bottom:6px">📊</div>
+            <div class="card-title">学习统计</div>
+            <div class="card-label">查看学习曲线</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="text-center">
+            <div style="font-size:2rem;margin-bottom:6px">🎯</div>
+            <div class="card-title">累计掌握</div>
+            <div class="card-number">{{ mastered }}</div>
+            <div class="card-label">/ {{ total }} 词 ({{ (mastered / total * 100)|round(1) }}%)</div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-title">总进度</div>
+    <div class="progress-bar" style="height:12px">
+        <div class="progress-fill" style="width:{{ (mastered / total * 100)|round if total > 0 else 0 }}%"></div>
+    </div>
+    <div class="flex-between mt-16" style="font-size:0.85rem;color:var(--text-muted)">
+        <span>新词 {{ new_cnt }}</span>
+        <span>学习中 {{ learning }}</span>
+        <span>已掌握 {{ mastered }}</span>
+        <span>通过验证 {{ verified }}</span>
+    </div>
+</div>
+
+{% endblock %}

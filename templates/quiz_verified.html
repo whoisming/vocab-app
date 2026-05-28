@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}通过验证榜 — VocabLift{% endblock %}
+{% block content %}
+
+<div class="section-title">🏆 通过验证的词汇</div>
+<div class="text-muted mb-16">
+    通过测验验证的词汇 — 已能熟练辨认并在上下文中正确理解。
+</div>
+
+{% if words %}
+<div class="card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>单词</th>
+                <th>音标</th>
+                <th>释义</th>
+                <th>通过时间</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for w in words %}
+            <tr onclick="window.location='/word/{{ w.id if w.id is defined else '#' }}'" style="cursor:pointer">
+                <td class="word-cell">{{ w.word }}</td>
+                <td class="text-muted">{{ w.phonetic or '' }}</td>
+                <td>{{ (w.meaning or '')[:40] }}</td>
+                <td class="text-muted">{{ w.verified_at[:10] if w.verified_at else '' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="icon">🏆</div>
+    <p>还没有通过验证的词汇</p>
+    <p class="text-muted">先去<a href="/quiz">测验</a>吧！</p>
+</div>
+{% endif %}
+
+{% endblock %}

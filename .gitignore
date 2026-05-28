@@ -1,0 +1,22 @@
+# VocabLift — Git ignore
+
+# 生成的数据库文件
+data/vocab.db
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+*$py.class
+
+# 虚拟环境
+venv/
+env/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+
+# 系统文件
+.DS_Store
+Thumbs.db

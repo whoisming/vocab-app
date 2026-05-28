@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}统计 — VocabLift{% endblock %}
+{% block content %}
+
+<div id="stats-section">
+    <div class="section-title">📊 学习统计</div>
+
+    <div class="card-grid card-grid-4 stat-cards" id="stats-summary">
+        <div class="card"><div class="card-title">已掌握</div><div class="card-number" id="st-mastered">-</div></div>
+        <div class="card"><div class="card-title">学习中</div><div class="card-number" id="st-learning">-</div></div>
+        <div class="card"><div class="card-title">复习正确率</div><div class="card-number" id="st-accuracy">-</div></div>
+        <div class="card"><div class="card-title">通过验证</div><div class="card-number" id="st-verified">-</div></div>
+    </div>
+
+    <div class="card mb-24">
+        <div class="card-title">按层级掌握分布</div>
+        <div id="tier-stats" style="margin-top: 12px;"></div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">近 7 天学习量</div>
+        <div id="daily-chart" style="margin-top: 12px; min-height: 120px;"></div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    fetch("/stats/data")
+        .then(r => r.json())
+        .then(data => {
+            // Summary
+            document.getElementById("st-mastered").textContent = data.total_mastered;
+            document.getElementById("st-learning").textContent = data.total_learning;
+            document.getElementById("st-accuracy").textContent = data.accuracy + "%";
+            document.getElementById("st-verified").textContent = data.verified;
+
+            // Tier bars
+            const tierEl = document.getElementById("tier-stats");
+            const tierColors = {T1:"#4a6cf7", T2:"#22c55e", T3:"#f59e0b", T4:"#ef4444", T5:"#8b5cf6"};
+            let tierHtml = "";
+            data.tiers.forEach(t => {
+                const pct = t.total > 0 ? Math.round(t.mastered / t.total * 100) : 0;
+                tierHtml += `
+                    <div class="tier-bar">
+                        <div class="tier-bar-label">
+                            <span><strong>${t.tier}</strong></span>
+                            <span>${t.mastered} / ${t.total} (${pct}%)</span>
+                        </div>
+                        <div class="tier-bar-track">
+                            <div class="tier-bar-fill" style="width:${pct}%;background:${tierColors[t.tier] || '#4a6cf7'}">${pct > 10 ? pct + '%' : ''}</div>
+                        </div>
+                    </div>
+                `;
+            });
+            tierEl.innerHTML = tierHtml;
+
+            // Daily chart (bar chart with CSS)
+            const chartEl = document.getElementById("daily-chart");
+            if (data.daily.length === 0) {
+                chartEl.innerHTML = '<div class="text-muted text-center" style="padding:20px">暂无学习记录</div>';
+                return;
+            }
+            const maxCnt = Math.max(...data.daily.map(d => d.cnt), 1);
+            let chartHtml = '<div style="display:flex;align-items:flex-end;gap:8px;height:120px;padding:0 8px">';
+            data.daily.forEach(d => {
+                const h = Math.round((d.cnt / maxCnt) * 100);
+                chartHtml += `<div style="flex:1;display:flex;flex-direction:column;align-items:center">
+                    <div style="width:100%;background:var(--primary);border-radius:4px 4px 0 0;height:${h}px;min-height:4px;transition:height 0.5s" title="${d.cnt} 次复习"></div>
+                    <div style="font-size:0.7rem;color:var(--text-muted);margin-top:4px">${d.day.slice(5)}</div>
+                    <div style="font-size:0.7rem;color:var(--text-muted)">${d.cnt}</div>
+                </div>`;
+            });
+            chartHtml += '</div>';
+            chartEl.innerHTML = chartHtml;
+        });
+});
+</script>
+
+{% endblock %}

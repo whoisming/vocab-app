@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}词表浏览 — VocabLift{% endblock %}
+{% block content %}
+
+<div class="section-title">📚 词表浏览</div>
+
+<div class="search-box">
+    <input type="text" data-search placeholder="搜索单词或释义…" />
+    <select data-tier-filter>
+        <option value="">全部层级</option>
+        <option value="T1">T1 基石级</option>
+        <option value="T2">T2 高频级</option>
+        <option value="T3">T3 中频级</option>
+        <option value="T4">T4 中低级</option>
+        <option value="T5">T5 低频级</option>
+    </select>
+</div>
+
+<div id="browse-container">
+    <div class="text-center text-muted" style="padding:40px">加载中…</div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    loadBrowsePage(1);
+    // 从 URL 参数读取 tier
+    const params = new URLSearchParams(window.location.search);
+    const tier = params.get("tier");
+    if (tier) {
+        const sel = document.querySelector("[data-tier-filter]");
+        if (sel) { sel.value = tier; }
+    }
+});
+</script>
+
+{% endblock %}

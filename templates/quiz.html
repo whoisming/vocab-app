@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}测验 — VocabLift{% endblock %}
+{% block content %}
+
+<div id="quiz-section">
+    <div class="section-title">✏️ 测验</div>
+    <div class="text-muted mb-16">
+        从你已掌握的单词中抽题。每个词答对 3 次不同例句即通过验证。
+    </div>
+
+    <div class="text-center" id="quiz-start">
+        <button class="btn btn-primary btn-lg" onclick="(function(){
+            document.getElementById('quiz-start').style.display='none';
+            document.getElementById('quiz-area').innerHTML='<div class=\"text-center text-muted\" style=\"padding:40px\">生成题目中…</div>';
+            fetch('/quiz/new').then(r=>r.json()).then(data=>{
+                if(!data.questions||data.questions.length===0){
+                    document.getElementById('quiz-area').innerHTML='<div class=\"empty-state\"><div class=\"icon\">📝</div><p>暂时没有待测词汇。先通过闪卡学习掌握更多单词吧！</p></div>';
+                    document.getElementById('quiz-start').style.display='block';
+                    return;
+                }
+                renderQuiz(data.questions);
+            });
+        })()">开始测验</button>
+    </div>
+
+    <div id="quiz-area"></div>
+</div>
+
+{% endblock %}

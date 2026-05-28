@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}{{ word.word }} — VocabLift{% endblock %}
+{% block content %}
+
+<a href="/browse" class="btn btn-outline btn-sm mb-16">← 返回词表</a>
+
+<div class="card mb-24">
+    <div class="flex-between">
+        <div>
+            <span class="badge badge-{{ word.status or 'new' }}">
+                {% if word.status == 'mastered' %}已掌握{% elif word.status == 'review' %}复习中{% elif word.status == 'learning' %}学习中{% else %}未学{% endif %}
+            </span>
+            <span class="badge badge-new">#{{ word.rank }}</span>
+            <span class="badge badge-new">频次 {{ word.frequency }}</span>
+            <span class="badge badge-new">{{ word.tier }}</span>
+        </div>
+        {% if verified %}
+        <span class="badge badge-mastered">✅ 已通过测验验证</span>
+        {% endif %}
+    </div>
+    <div style="margin-top: 16px;">
+        <div style="font-size: 2.2rem; font-weight: 700; display: inline;">{{ word.word }}</div>
+        <span style="font-size: 1.1rem; color: var(--text-muted); margin-left: 12px;">{{ word.phonetic }}</span>
+        <button class="btn btn-outline btn-sm" style="margin-left: 8px;" onclick="speak('{{ word.word }}')">🔊</button>
+    </div>
+    <div style="font-size: 1.1rem; margin-top: 8px; line-height: 1.5;">{{ word.meaning }}</div>
+</div>
+
+{% if example_sentences %}
+<div class="card mb-24">
+    <div class="card-title">例句</div>
+    <div style="margin-top: 8px;">
+        {% for ex in example_sentences %}
+        <div style="padding: 10px 0; {% if not loop.last %}border-bottom: 1px solid var(--border);{% endif %}">
+            <div style="font-size: 0.95rem;">{{ ex[:100] }}{% if ex|length > 100 %}…{% endif %}</div>
+            {% if ex|length > 100 %}
+            <details style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">
+                <summary>查看完整例句</summary>
+                <div style="margin-top: 4px;">{{ ex }}</div>
+            </details>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% if roots %}
+<div class="card mb-24">
+    <div class="card-title">词根词缀</div>
+    <div style="margin-top: 8px;">
+        {% for r in roots %}
+        <div style="margin-bottom: 6px;">
+            <span class="badge badge-learning">{{ r.root }}</span>
+            <span class="text-muted">{{ r.meaning }}（{{ r.origin or '未知来源' }}）</span>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<div class="card mb-24">
+    <div class="card-title">我的造句</div>
+    <form method="POST" action="/word/{{ word.id }}/sentence" style="display:flex;gap:8px;margin-top:8px">
+        <input type="text" name="sentence" placeholder="用这个词造个句…" style="flex:1;padding:8px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:0.95rem" required>
+        <button class="btn btn-primary btn-sm">提交</button>
+    </form>
+    {% if sentences %}
+    <div style="margin-top: 12px;">
+        {% for s in sentences %}
+        <div style="padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 0.9rem;">
+            {{ s.sentence }}
+            <span class="text-muted" style="font-size: 0.8rem; margin-left: 8px;">{{ s.created_at[:10] }}</span>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-muted" style="margin-top: 8px; font-size: 0.9rem;">还没有造句记录</div>
+    {% endif %}
+</div>
+
+<div class="card mb-24">
+    <div class="card-title">SRS 学习状态</div>
+    <div class="card-grid card-grid-4" style="margin-top: 8px;">
+        <div><span class="text-muted">难度系数</span><br><strong>{{ word.ease_factor }}</strong></div>
+        <div><span class="text-muted">间隔</span><br><strong>{{ word.interval }} 天</strong></div>
+        <div><span class="text-muted">遗忘次数</span><br><strong>{{ word.lapses }}</strong></div>
+        <div><span class="text-muted">连续正确</span><br><strong>{{ word.correct_cnt }}</strong></div>
+    </div>
+    {% if word.next_review %}
+    <div style="margin-top: 8px; font-size: 0.85rem; color: var(--text-muted);">
+        下次复习: {{ word.next_review[:16] }}
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function speak(text) {
+    if ('speechSynthesis' in window) {
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'en-US';
+        u.rate = 0.9;
+        speechSynthesis.speak(u);
+    }
+}
+</script>
+
+{% endblock %}

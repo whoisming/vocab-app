@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}阅读理解 — VocabLift{% endblock %}
+{% block content %}
+
+<div id="reading-section">
+    <div class="section-title">📖 阅读理解</div>
+    <div class="text-muted mb-16">
+        基于你已掌握的词汇自动生成短文，在上下文中巩固记忆。
+    </div>
+
+    <div id="reading-content">
+        <div class="text-center text-muted" style="padding:40px">加载中…</div>
+    </div>
+
+    <div class="text-center mt-16" style="display:none" id="reading-generate-wrap">
+        <button id="reading-generate" class="btn btn-outline btn-lg">🔄 换一篇</button>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}VocabLift{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <nav class="nav-bar">
+        <div class="nav-inner">
+            <a href="/" class="nav-logo">📖 VocabLift</a>
+            <div class="nav-links">
+                <div class="nav-dropdown">
+                    <a href="#" class="nav-link">词表 ▾</a>
+                    <div class="dropdown-content">
+                        <a href="/browse">浏览</a>
+                    </div>
+                </div>
+                <div class="nav-dropdown">
+                    <a href="#" class="nav-link">学习 ▾</a>
+                    <div class="dropdown-content">
+                        <a href="/learn">闪卡</a>
+                        <a href="/review">复习</a>
+                        <a href="/quiz">测验</a>
+                        <a href="/reading">阅读</a>
+                    </div>
+                </div>
+                <div class="nav-dropdown">
+                    <a href="#" class="nav-link">统计 ▾</a>
+                    <div class="dropdown-content">
+                        <a href="/stats">学习统计</a>
+                        <a href="/quiz/verified">通过榜</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
